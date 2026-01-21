@@ -62,40 +62,5 @@
 
 </div>
 
-<form method="POST" action="/weather/save">
-    @csrf
-
-    <input type="hidden" name="city" value="{{ $weather['city'] }}">
-    <input type="hidden" name="temperature" value="{{ $weather['temperature'] }}">
-    <input type="hidden" name="condition" value="{{ $condition }}">
-    <input type="hidden" name="food" value="{{ $food }}">
-
-    <button type="submit">Simpan Riwayat</button>
-</form>
-
-<form action="{{ route('weather.clear') }}" method="POST"
-      onsubmit="return confirm('Yakin ingin menghapus semua data cuaca?')">
-    @csrf
-    @method('DELETE')
-
-    <button class="btn btn-danger">
-        Clear Data Cuaca
-    </button>
-</form>
-
-@if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
-@endif
-
-
-<h3>Riwayat Pencarian</h3>
-<ul>
-@foreach($history as $item)
-    <li>{{ $item->city }} - {{ $item->condition }} - {{ $item->food }}</li>
-@endforeach
-</ul>
-
 </body>
 </html>
