@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller; 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use App\Models\WeatherHistory;
 
 class WeatherController extends Controller
 {
@@ -23,7 +24,7 @@ class WeatherController extends Controller
         'description' => $data['weather'][0]['description'],
         'icon' => $data['weather'][0]['icon']
     ];
-   $condition = strtolower($data['weather'][0]['main']);
+$condition = strtolower($data['weather'][0]['main']);
 
 $food = "Nasi Goreng"; // default
 
@@ -39,10 +40,36 @@ if ($condition == 'rain') {
     $food = "Kopi hangat";
 }
 
-    return view('weather', [
-    'weather' => $weather,
-    'food' => $food
-]);
+$history = WeatherHistory::latest()->take(5)->get();
+
+return view('weather', compact('weather', 'food', 'history', 'condition'));
 
 }
+
+public function save(Request $request)
+{
+    $request->validate([
+        'city' => 'required|string|max:100',
+        'temperature' => 'required|numeric',
+        'condition' => 'required|string',
+        'food' => 'required|string'
+    ]);
+
+    WeatherHistory::create([
+        'city' => $request->city,
+        'temperature' => $request->temperature,
+        'condition' => $request->condition,
+        'food' => $request->food
+    ]);
+
+    return redirect('/weather')->with('success', 'Data berhasil disimpan');
+}
+
+public function clear()
+{
+    WeatherHistory::truncate();
+
+    return redirect()->back()->with('success', 'Data cuaca berhasil direset');
+}
+
 }
